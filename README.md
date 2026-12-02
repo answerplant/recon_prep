@@ -14,17 +14,24 @@ This repo needs Python 3.10+ and the standard library only. Training and inferen
 
 ## How it fits together
 
-```text
-records (CSV / JSONL / Linked Art bundles)
-   │ build_candidates.py:  read terms (records.py) → clean (clean.py, optional) → retrieve (retrieve.py)
-   ▼
-candidates.jsonl ──review.py export──▶ review.csv (people fill "choice") ──review.py import──▶ labelled.jsonl
-                                                                                                   │
-                                                              make_splits.py ◀─────────────────────┘
-                                                                   ▼
-                                              splits/{train,val,test}.jsonl ──train.py──▶ runs/<name>/checkpoints/best
-                                                                                                   │
-                                   new records → same read / clean / retrieve → Classifier ◀───────┘
+```mermaid
+flowchart TD
+    records["records<br/>(CSV / JSONL / Linked Art bundles)"]
+    candidates["candidates.jsonl"]
+    review["review.csv<br/>(people fill #quot;choice#quot;)"]
+    labelled["labelled.jsonl"]
+    splits["splits/{train,val,test}.jsonl"]
+    best["runs/#lt;name#gt;/checkpoints/best"]
+    newrecs["new records"]
+    clf["Classifier"]
+
+    records -->|"build_candidates.py:<br/>read terms (records.py) → clean (clean.py, optional) → retrieve (retrieve.py)"| candidates
+    candidates -->|review.py export| review
+    review -->|review.py import| labelled
+    labelled -->|make_splits.py| splits
+    splits -->|train.py| best
+    newrecs -->|same read / clean / retrieve| clf
+    best --> clf
 ```
 
 In words, the pipeline runs in five stages:
